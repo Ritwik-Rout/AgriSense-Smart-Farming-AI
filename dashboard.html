@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AgriSense | Smart Farming Intelligence</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f7f4;
+    color: #18392c;
+}
+
+header {
+    background: #174b35;
+    color: white;
+    padding: 22px 8%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #cce8d6;
+}
+
+.hero {
+    background: linear-gradient(120deg, #174b35, #32875c);
+    color: white;
+    padding: 55px 8%;
+}
+
+.hero h2 {
+    font-size: 36px;
+    margin: 0 0 15px;
+}
+
+.hero p {
+    max-width: 650px;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c8d8ce;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 15px;
+    background: #238653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #176b40;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.result {
+    text-align: center;
+}
+
+.probability {
+    font-size: 54px;
+    font-weight: bold;
+    color: #238653;
+    margin: 30px 0 10px;
+}
+
+.risk {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 25px;
+    background: #e4f4e9;
+    font-weight: bold;
+}
+
+.message {
+    margin-top: 25px;
+    line-height: 1.7;
+}
+
+.note {
+    margin-top: 30px;
+    color: #61776a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #61776a;
+}
+
+@media(max-width: 750px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h2 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 AgriSense</h1>
+    <p>Smart-Farm Crop Health & Yield Intelligence</p>
+</header>
+
+<section class="hero">
+    <h2>Smarter Farming Starts With Better Decisions</h2>
+
+    <p>
+        AgriSense uses Machine Learning to analyse agricultural
+        sensor readings and estimate whether a field may require
+        treatment. Enter field conditions below to generate a
+        real-time prediction.
+    </p>
+</section>
+
+<div class="container">
+
+    <div class="dashboard">
+
+        <div class="card">
+
+            <h2>🌾 Field Sensor Readings</h2>
+
+            <form id="predictionForm">
+
+                <label for="soil">Soil Moisture (0–1)</label>
+                <input
+                    type="number"
+                    id="soil"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.2"
+                    required
+                >
+
+                <label for="temperature">Temperature (°C)</label>
+                <input
+                    type="number"
+                    id="temperature"
+                    step="0.1"
+                    value="38"
+                    required
+                >
+
+                <label for="humidity">Humidity (%)</label>
+                <input
+                    type="number"
+                    id="humidity"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value="30"
+                    required
+                >
+
+                <label for="irrigation">Days Since Irrigation</label>
+                <input
+                    type="number"
+                    id="irrigation"
+                    min="0"
+                    step="0.1"
+                    value="15"
+                    required
+                >
+
+                <button type="submit" id="predictButton">
+                    🔍 Predict Crop Health
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="card result">
+
+            <h2>📊 Crop Health Assessment</h2>
+
+            <p>Estimated Treatment Probability</p>
+
+            <div class="probability" id="probability">
+                --
+            </div>
+
+            <div class="risk" id="risk">
+                Awaiting Prediction
+            </div>
+
+            <div class="message" id="message">
+                Enter your field conditions and click
+                Predict Crop Health to view the assessment.
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="note">
+        <strong>Demonstration notice:</strong>
+        The current AgriSense model is trained on synthetic
+        agricultural readings. Its predictions demonstrate
+        the ML workflow and should not replace professional
+        agronomic assessment.
+    </div>
+
+</div>
+
+<footer>
+    AgriSense | AI-Powered Precision Agriculture
+</footer>
+
+<script>
+
+const API_URL =
+    "https://agrisense-smart-farming-ai.onrender.com/predict";
+
+const form = document.getElementById("predictionForm");
+const button = document.getElementById("predictButton");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const data = {
+        soil_moisture: Number(
+            document.getElementById("soil").value
+        ),
+
+        temperature_c: Number(
+            document.getElementById("temperature").value
+        ),
+
+        humidity_pct: Number(
+            document.getElementById("humidity").value
+        ),
+
+        days_since_irrigation: Number(
+            document.getElementById("irrigation").value
+        )
+    };
+
+    button.disabled = true;
+    button.textContent = "Analysing Field...";
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Prediction failed: HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        const probability =
+            (result.treatment_probability * 100).toFixed(2);
+
+        document.getElementById("probability").textContent =
+            probability + "%";
+
+        const riskElement = document.getElementById("risk");
+        const messageElement = document.getElementById("message");
+        const probabilityElement =
+            document.getElementById("probability");
+
+        if (result.needs_treatment) {
+
+            riskElement.textContent =
+                "Treatment Required | " +
+                result.risk_level.toUpperCase() + " RISK";
+
+            riskElement.style.background = "#ffe5e5";
+            riskElement.style.color = "#b42318";
+
+            probabilityElement.style.color = "#b42318";
+
+            messageElement.textContent =
+                "The field conditions indicate an elevated " +
+                "treatment risk. A field inspection is recommended.";
+
+        } else {
+
+            riskElement.textContent =
+                "No Treatment Required | LOW RISK";
+
+            riskElement.style.background = "#e4f4e9";
+            riskElement.style.color = "#176b40";
+
+            probabilityElement.style.color = "#238653";
+
+            messageElement.textContent =
+                "The field currently shows a lower estimated " +
+                "treatment risk. Continue routine monitoring.";
+
+        }
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            "Unable to retrieve prediction: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "🔍 Predict Crop Health";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
