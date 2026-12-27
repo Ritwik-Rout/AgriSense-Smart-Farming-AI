@@ -34,3 +34,13 @@ def predict(reading:FieldReading):return make_prediction(reading)
 @app.post('/batch_predict')
 def batch_predict(batch:BatchReadings):
     predictions=[make_prediction(r) for r in batch.readings];return {'predictions':predictions,'count':len(predictions)}
+
+
+from fastapi.responses import FileResponse
+from pathlib import Path
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    dashboard_path = Path(__file__).resolve().parent / "dashboard.html"
+    return FileResponse(dashboard_path, media_type="text/html")
